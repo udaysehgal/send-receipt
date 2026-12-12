@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f6ef">
+    <meta name="description" content="Turn a finalized Solana transfer into a shareable payment receipt.">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/app.js"></script>
+    <title>Send Receipt — Solana payment receipts</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="/"><span class="mark" aria-hidden="true">↗</span> Send Receipt</a>
+      <span class="network"><span></span> Solana mainnet</span>
+    </header>
+    <main>
+      <section class="intro">
+        <h1>Proof that you paid.</h1>
+        <p>Turn a SOL or USDC transfer into a receipt anyone can verify.</p>
+      </section>
+      <form id="lookup">
+        <label for="signature">Transaction signature</label>
+        <div class="lookup-row">
+          <input id="signature" name="tx" spellcheck="false" autocomplete="off" maxlength="88"
+            placeholder="Paste a Solana transaction signature" aria-describedby="lookup-status" required>
+          <button class="primary" type="submit">Find receipt <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="lookup-meta">
+          <div id="examples" aria-label="Example transfers">
+            <button type="button" data-tx="3VGxmeLSD7V6VUCuYTMoTJQYvKKNPibV2RuPJ9YSCQTHddQrEsHWfFWSZb7FMyjQVZNhGiBVKPJPwq16nJLxXLWJ">Try SOL</button>
+            <button type="button" data-tx="5nkhFMU7kgAfr8ff9D1eYoyL3BRYKFG5YBpQYd6FjqGftXLU6QExWFPRwvgC4EJZKuWLj5cHKMpL5mHAxdWrPsXH">Try USDC</button>
+          </div>
+          <p id="lookup-status" role="status"></p>
+        </div>
+      </form>
+      <article id="receipt" class="receipt" hidden aria-label="Payment receipt">
+        <div class="receipt-head">
+          <div>
+            <div class="finalized"><span aria-hidden="true">✓</span> Finalized transfer</div>
+            <h2 class="payment"><span id="amount"></span> <span id="asset"></span></h2>
+            <p id="valuation"></p>
+          </div>
+          <button id="copy" class="secondary" type="button">Copy receipt link</button>
+        </div>
+        <dl class="receipt-details">
+          <div><dt>Sent from</dt><dd><a id="sender"></a></dd></div>
+          <div><dt>Received by</dt><dd><a id="recipient"></a></dd></div>
+          <div><dt>On-chain time</dt><dd><time id="paid-at"></time></dd></div>
+        </dl>
+        <details class="payment-check" id="payment-check">
+          <summary>Check against an expected payment</summary>
+          <form id="match-form">
+            <label for="expected-recipient">Expected recipient address</label>
+            <input id="expected-recipient" autocomplete="off" spellcheck="false" maxlength="44" required>
+            <label for="expected-amount">Expected amount in <span id="expected-asset"></span></label>
+            <div class="match-row">
+              <input id="expected-amount" inputmode="decimal" autocomplete="off" maxlength="32" required>
+              <button class="secondary" type="submit">Check payment</button>
+            </div>
+            <p class="match-result" role="status" id="match-status"></p>
+          </form>
+        </details>
+        <div class="receipt-foot">
+          <p id="price-source"></p>
+          <a id="verify">View transaction ↗</a>
+        </div>
+        <p id="copy-status" role="status"></p>
+      </article>
+    </main>
+    <footer>Public chain data. No wallet connection required.</footer>
+  </body>
+</html>
