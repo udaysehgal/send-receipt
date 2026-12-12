@@ -11,7 +11,7 @@ cp .env.example .env.local
 npm start
 ```
 
-Open http://localhost:3000 and try either transaction example. For direct CoinGecko API access, add your key to `.env.local` and set `COINGECKO_API_PLAN` to `pro` or `demo`. The included Vercel configuration serves the static app and the server-side receipt endpoint.
+Open http://localhost:3000 and try either transaction example. The app uses CoinGecko's public price endpoint by default. For authenticated CoinGecko access, add your key to `.env.local` and set `COINGECKO_API_PLAN` to `pro` or `demo`. The included Vercel configuration serves the static app and the server-side receipt endpoint.
 
 ```sh
 npm test
