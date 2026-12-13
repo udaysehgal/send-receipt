@@ -96,10 +96,12 @@ async function listPayments(wallet, updateLocation = true) {
     status.textContent = "";
     payments.hidden = false;
     if (!data.transfers.length) {
-      paymentsNote.textContent = `No direct SOL or USDC payments in this wallet's last ${data.scanned} transactions. Swaps and other activity are not payments.`;
+      paymentsNote.textContent = data.unchecked
+        ? `Solana RPC was busy and ${data.unchecked} of this wallet's last ${data.scanned} transactions could not be checked. Search again in a moment.`
+        : `No direct SOL or USDC payments in this wallet's last ${data.scanned} transactions. Swaps and other activity are not payments.`;
       return;
     }
-    paymentsNote.textContent = "Choose a payment to open its receipt.";
+    paymentsNote.textContent = `Choose a payment to open its receipt.${data.unchecked ? ` Solana RPC was busy, so ${data.unchecked} recent transactions were not checked. Search again to retry.` : ""}`;
     for (const item of data.transfers) {
       const li = document.createElement("li");
       const button = document.createElement("button");

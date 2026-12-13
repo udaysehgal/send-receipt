@@ -38,6 +38,7 @@ test("lists the wallet's direct payments and skips other activity", async () => 
   };
   const result = await recentTransfers(wallet, { rpc, getTransaction });
   assert.equal(result.scanned, 2);
+  assert.equal(result.unchecked, 0);
   assert.deepEqual(result.transfers, [{ signature: sigs[0], blockTime: 300, asset: "SOL", amount: "0.5", direction: "received", counterparty: other }]);
 });
 

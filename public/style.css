@@ -83,6 +83,8 @@ footer { text-align: center; color: var(--muted); font-size: .78rem; margin-top:
 @media (max-width: 34rem) {
   .lookup-row, .receipt-head, .receipt-foot { flex-direction: column; }
   .match-row { flex-direction: column; }
+  #payment-list button { grid-template-columns: 1fr; }
+  .pay-when { text-align: left; }
   .receipt-details div { grid-template-columns: 1fr; }
   #verify { margin-left: 0; }
 }
