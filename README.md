@@ -1,6 +1,6 @@
 # Send Receipt
 
-Turn a finalized Solana payment into a link the recipient can open and verify. The receipt shows the exact token amount, sender, recipient, transaction time, and a historical USD estimate with its source. Recipients can compare the on-chain destination and amount with the payment details they expected. The check runs entirely in the browser.
+Turn a finalized Solana payment into a link the recipient can open and verify. Paste your wallet address, or connect a wallet, to pick a payment from your recent SOL and USDC transfers. You don't need to find a transaction signature. The receipt shows the exact token amount, sender, recipient, transaction time, and a historical USD estimate with its source. Recipients can compare the on-chain destination and amount with the payment details they expected. The check runs entirely in the browser.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ The server requests USD history from CoinGecko’s `/coins/{id}/market_chart/ran
 
 ## How Solana is used
 
-The backend reads finalized transactions from mainnet through `getTransaction`. It decodes one direct System Program SOL transfer or one canonical SPL USDC transfer and compares the amount with the recipient's recorded balance increase. If a SOL recipient also paid the network fee, the check accounts for that fee separately. For USDC the receipt uses the token account owners recorded in the transaction when available. The share link stores the public transaction signature. Opening it reconstructs the receipt from chain and market data.
+The backend reads finalized transactions from mainnet through `getTransaction`. For a wallet address it reads recent signatures for the wallet and its USDC token accounts with `getSignaturesForAddress`, decodes each one, and lists only the direct payments that the wallet sent or received. Connecting a browser wallet only reads its public address; nothing is signed. It decodes one direct System Program SOL transfer or one canonical SPL USDC transfer and compares the amount with the recipient's recorded balance increase. If a SOL recipient also paid the network fee, the check accounts for that fee separately. For USDC the receipt uses the token account owners recorded in the transaction when available. The share link stores the public transaction signature. Opening it reconstructs the receipt from chain and market data.
 
 Supported receipts cover standalone transfers with optional Compute Budget and Memo instructions. A USDC transfer can also create its recipient’s associated token account in the same transaction. Swap, failed, and bundled transactions return an explanation. Solana RPC access can be configured through `SOLANA_RPC_URL`.
 

@@ -20,20 +20,27 @@
         <p>Turn a SOL or USDC transfer into a receipt anyone can verify.</p>
       </section>
       <form id="lookup">
-        <label for="signature">Transaction signature</label>
+        <label for="signature">Your wallet address or a transaction signature</label>
         <div class="lookup-row">
           <input id="signature" name="tx" spellcheck="false" autocomplete="off" maxlength="88"
-            placeholder="Paste a Solana transaction signature" aria-describedby="lookup-status" required>
-          <button class="primary" type="submit">Find receipt <span aria-hidden="true">→</span></button>
+            placeholder="Paste a wallet address or transaction signature" aria-describedby="lookup-status" required>
+          <button class="primary" type="submit">Find payment</button>
         </div>
         <div class="lookup-meta">
           <div id="examples" aria-label="Example transfers">
+            <button type="button" id="use-wallet" hidden>Use my wallet</button>
             <button type="button" data-tx="3VGxmeLSD7V6VUCuYTMoTJQYvKKNPibV2RuPJ9YSCQTHddQrEsHWfFWSZb7FMyjQVZNhGiBVKPJPwq16nJLxXLWJ">Try SOL</button>
             <button type="button" data-tx="5nkhFMU7kgAfr8ff9D1eYoyL3BRYKFG5YBpQYd6FjqGftXLU6QExWFPRwvgC4EJZKuWLj5cHKMpL5mHAxdWrPsXH">Try USDC</button>
+            <button type="button" data-tx="4ownk4UMjVgksudBayRzDv6cPuwr9gaW7aEgydw9aDwT">Try a wallet</button>
           </div>
           <p id="lookup-status" role="status"></p>
         </div>
       </form>
+      <section id="payments" class="payments" hidden aria-labelledby="payments-title">
+        <h2 id="payments-title">Recent payments</h2>
+        <p id="payments-note" class="payments-note"></p>
+        <ol id="payment-list"></ol>
+      </section>
       <article id="receipt" class="receipt" hidden aria-label="Payment receipt">
         <div class="receipt-head">
           <div>
@@ -68,6 +75,6 @@
         <p id="copy-status" role="status"></p>
       </article>
     </main>
-    <footer>Public chain data. No wallet connection required.</footer>
+    <footer>Public Solana data. Connecting a wallet only reads its address; nothing is signed.</footer>
   </body>
 </html>
