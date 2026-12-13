@@ -1,27 +1,6 @@
 import { isSignature, parseTransfer, ReceiptError } from "../lib/transfer.mjs";
 import { historicalPrice } from "../lib/price.mjs";
-
-async function getTransaction(signature) {
-  try {
-    const response = await fetch(process.env.SOLANA_RPC_URL || "https://api.mainnet.solana.com", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: 1,
-        method: "getTransaction",
-        params: [signature, { encoding: "jsonParsed", commitment: "finalized", maxSupportedTransactionVersion: 1 }],
-      }),
-      signal: AbortSignal.timeout(6000),
-    });
-    if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
-    const data = await response.json();
-    if (data.error || !("result" in data)) throw new Error("RPC error");
-    return data.result;
-  } catch {
-    throw new ReceiptError(503, "Solana RPC is temporarily unavailable. Try again in a moment.");
-  }
-}
+import { getTransaction } from "../lib/rpc.mjs";
 
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");

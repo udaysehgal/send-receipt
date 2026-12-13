@@ -3,6 +3,7 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "functions": {
-    "api/receipt.mjs": { "maxDuration": 20 }
+    "api/receipt.mjs": { "maxDuration": 20 },
+    "api/transfers.mjs": { "maxDuration": 30 }
   }
 }

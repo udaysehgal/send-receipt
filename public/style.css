@@ -69,6 +69,17 @@ dd a { font-family: ui-monospace, monospace; font-size: .82rem; }
 #verify { margin-left: auto; flex-shrink: 0; }
 #copy-status:not(:empty) { font-size: .8rem; padding: 0 1.5rem 1rem; color: var(--accent); }
 footer { text-align: center; color: var(--muted); font-size: .78rem; margin-top: auto; padding: 1rem; }
+.payments { margin-top: 1.6rem; }
+.payments h2 { font: 700 1.05rem/1.3 system-ui, sans-serif; margin: 0 0 .25rem; }
+.payments-note { color: var(--muted); font-size: .86rem; margin: 0 0 .75rem; }
+#payment-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: .95rem; background: var(--card); overflow: hidden; }
+#payment-list li + li { border-top: 1px solid var(--line); }
+#payment-list button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; text-align: left; padding: .9rem 1.1rem; border: 0; background: transparent; color: var(--ink); }
+#payment-list button:hover { background: #f1f5ef; }
+.pay-amount { font-weight: 700; }
+.pay-amount[data-dir="received"] { color: var(--accent); }
+.pay-when { color: var(--muted); font-size: .85rem; text-align: right; }
+.pay-who { grid-column: 1 / -1; color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
 @media (max-width: 34rem) {
   .lookup-row, .receipt-head, .receipt-foot { flex-direction: column; }
   .match-row { flex-direction: column; }

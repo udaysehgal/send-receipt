@@ -18,6 +18,13 @@ const utc = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium", timeStyle: "long", timeZone: "UTC",
 });
 
+const payments = document.querySelector("#payments");
+const paymentList = document.querySelector("#payment-list");
+const paymentsNote = document.querySelector("#payments-note");
+const useWallet = document.querySelector("#use-wallet");
+const isWallet = (value) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value);
+const short = (address) => `${address.slice(0, 4)}…${address.slice(-4)}`;
+
 let activeRequest;
 let receiptUrl;
 let currentReceipt;
@@ -70,8 +77,62 @@ function showReceipt(data) {
   currentReceipt = data;
 }
 
-async function lookUp(signature, updateLocation = true) {
+async function listPayments(wallet, updateLocation = true) {
   activeRequest?.abort();
+  const controller = new AbortController();
+  activeRequest = controller;
+  receipt.hidden = true;
+  payments.hidden = true;
+  paymentList.replaceChildren();
+  status.textContent = "Reading this wallet's recent payments on Solana mainnet…";
+  submit.disabled = true;
+  const query = new URLSearchParams({ wallet });
+  if (updateLocation && window.location.search !== `?${query}`) history.pushState(null, "", `?${query}`);
+  try {
+    const response = await fetch(`/api/transfers?${query}`, { signal: controller.signal });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    if (controller.signal.aborted) return;
+    status.textContent = "";
+    payments.hidden = false;
+    if (!data.transfers.length) {
+      paymentsNote.textContent = `No direct SOL or USDC payments in this wallet's last ${data.scanned} transactions. Swaps and other activity are not payments.`;
+      return;
+    }
+    paymentsNote.textContent = "Choose a payment to open its receipt.";
+    for (const item of data.transfers) {
+      const li = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      const amount = document.createElement("span");
+      amount.className = "pay-amount";
+      amount.dataset.dir = item.direction;
+      amount.textContent = `${item.direction === "sent" ? "Sent" : "Received"} ${item.amount} ${item.asset}`;
+      const when = document.createElement("span");
+      when.className = "pay-when";
+      when.textContent = utc.format(new Date(item.blockTime * 1000));
+      const who = document.createElement("span");
+      who.className = "pay-who";
+      who.textContent = `${item.direction === "sent" ? "To" : "From"} ${item.counterparty}`;
+      button.append(amount, when, who);
+      button.addEventListener("click", () => {
+        input.value = item.signature;
+        void lookUp(item.signature);
+      });
+      li.append(button);
+      paymentList.append(li);
+    }
+  } catch (error) {
+    if (!controller.signal.aborted) status.textContent = error.message || "Could not load recent payments.";
+  } finally {
+    if (activeRequest === controller) submit.disabled = false;
+  }
+}
+
+async function lookUp(signature, updateLocation = true) {
+  if (isWallet(signature)) return listPayments(signature, updateLocation);
+  activeRequest?.abort();
+  payments.hidden = true;
   const controller = new AbortController();
   activeRequest = controller;
   receipt.hidden = true;
@@ -106,7 +167,8 @@ async function lookUp(signature, updateLocation = true) {
 }
 
 function loadLocation() {
-  input.value = new URLSearchParams(window.location.search).get("tx") || "";
+  const params = new URLSearchParams(window.location.search);
+  input.value = params.get("tx") || params.get("wallet") || "";
   void lookUp(input.value, false);
 }
 
@@ -148,6 +210,22 @@ matchForm.addEventListener("submit", (event) => {
     matchStatus.textContent = `${recipient} ${amount}`;
   }
 });
+
+// Reading the address of an installed Solana wallet. Nothing is signed.
+const provider = window.phantom?.solana || window.solflare || window.backpack || window.solana;
+if (provider?.connect) {
+  useWallet.hidden = false;
+  useWallet.addEventListener("click", async () => {
+    try {
+      const { publicKey } = await provider.connect();
+      const address = (publicKey || provider.publicKey).toString();
+      input.value = address;
+      void listPayments(address);
+    } catch {
+      status.textContent = "The wallet did not share its address. Paste it instead.";
+    }
+  });
+}
 
 window.addEventListener("popstate", loadLocation);
 loadLocation();
